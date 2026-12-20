@@ -127,16 +127,20 @@
   <noscript>This interactive guide needs JavaScript enabled in your browser.</noscript>
   <script>
     const topics = [
-      { id:'relationships', title:'Relationships & access', open:'Who gets access to me, and what does healthy closeness look like?', prompts:['What kind of trust do I want to build in this relationship?', 'What helps me keep my dignity, honesty and freedom to choose?', 'When do I feel pressed to share or agree before I’m ready?', 'What will I share, with whom, and at what pace?'], close:'Make room for trust to grow at a pace that respects your choices.' },
-      { id:'serving', title:'Serving & people-pleasing', open:'Which yes is costing me an honest no?', prompts:['What would serving with joy and integrity look like for me?', 'What commitments and time for rest need protecting?', 'Whose disappointment am I trying to avoid when I say yes?', 'What can I say to give myself time to consider the request?'], close:'Make room to give an honest answer and offer what you can sustain.' },
-      { id:'comparison', title:'Comparison & digital life', open:'What is shaping how I see myself when I scroll?', prompts:['What would contentment and a clearer sense of who I am in God look like online?', 'What deserves my attention and what helps me keep my peace?', 'Which online habits leave me comparing my life with someone else’s?', 'What will I mute, limit or replace this week?'], close:'Make room for contentment where comparison has been taking up your attention.' },
-      { id:'rest', title:'Rest & capacity', open:'What am I afraid might happen if I stop?', prompts:['What rhythm would leave me able to rest and be present?', 'What does rest protect in my health and relationships?', 'What do I treat as urgent even when it can wait?', 'What time can I protect for rest, and who needs to know?'], close:'Make room for rest you can count on.' },
-      { id:'ambition', title:'Worth & ambition', open:'Where am I asking achievement to tell me who I am?', prompts:['What would doing good work with purpose and integrity look like?', 'What should remain protected even when the work goes well?', 'When does comparison or pressure to prove myself start driving my choices?', 'What limit will help me work faithfully and stop when I need to?'], close:'Make room for the commitments that matter when the work is done.' },
-      { id:'prayer', title:'Prayer & private life', open:'What is my life with God becoming when no one is watching?', prompts:['What would an honest, steady life of prayer look like this week?', 'What time and attention do I want to give to being with God?', 'What part do hurry, distraction or the pressure to appear spiritual play?', 'What simple prayer rhythm can I protect this week?'], close:'Make room to be present with God in prayer.' },
+      { id:'relationships', subjectTitle:'Relationships & access', title:'Privacy with family', open:'Which personal questions are hardest to decline when family asks them?', prompts:['How would you like family conversations about your choices to go?', 'Which parts of your life need privacy, and why?', 'When does pressure to keep the peace make you explain more than you want to?', 'What can you say the next time a question crosses that line?'], close:'Decide what you are comfortable sharing before the conversation begins.' },
+      { id:'serving', subjectTitle:'Serving & people-pleasing', title:'Guilt after saying no', open:'What makes you want to take back a no you meant?', prompts:['How do you want to handle the discomfort after declining a request?', 'Which commitments or limits did your answer protect?', 'What do you tell yourself when someone seems disappointed?', 'What can you do when guilt makes you want to reverse your answer?'], close:'Let the commitments behind your answer guide what you do next.' },
+      { id:'comparison', subjectTitle:'Comparison & digital life', title:'Identity & online approval', open:'What do likes and reactions lead you to believe about yourself?', prompts:['What would it look like to share online with a steady sense of who you are in God?', 'What conviction about your worth do you want to hold onto?', 'When does checking reactions start to change what you say or share?', 'What limit on checking reactions could you try this week?'], close:'Choose what you want to share before thinking about how people might react.' },
+      { id:'rest', subjectTitle:'Rest & capacity', title:'Rest without guilt', open:'What am I afraid might happen if I stop?', prompts:['What would it look like to rest without feeling that you have to earn it?', 'What does rest protect in your health and relationships?', 'Which unfinished task makes it hardest to stop?', 'What can wait until after the time you have set aside for rest?'], close:'Make room for rest you can count on.' },
+      { id:'ambition', subjectTitle:'Worth & ambition', title:'Achievement & identity', open:'Where am I asking achievement to tell me who I am?', prompts:['How would you want to see yourself in a season with fewer visible results?', 'What about who you are in God stays true when you fall short?', 'Which measure of success are you treating as a measure of your worth?', 'What limit could you set on tracking or comparing your achievements?'], close:'Decide how you want to measure faithful work in this season.' },
+      { id:'prayer', subjectTitle:'Prayer & private life', title:'Honesty in prayer', open:'What is hardest to say honestly when you pray?', prompts:['What would an honest conversation with God sound like today?', 'Which concern or feeling do you want to bring before God?', 'What makes you edit or rush past what you really feel?', 'When can you set aside a few quiet minutes to pray about it in your own words?'], close:'Give yourself time to pray about what you have been carrying.' },
       { id:'open', title:'Open conversation', open:'Where is a boundary being tested right now?', prompts:['What fruit do I want to cultivate here?', 'What needs to be honoured or protected?', 'What repeatedly weakens or competes with that value?', 'What specific choice can I make to protect it?'], close:'Name what your boundary will make room for.' }
     ];
 
-    const subjects = topics.filter(topic => topic.id !== 'open');
+    const subjects = topics.filter(topic => topic.subjectTitle).map(topic => ({
+      id: topic.id,
+      title: topic.subjectTitle,
+      firstTopic: topic
+    }));
     const subtopics = {
       relationships: [
         { id:'friendship-and-trust', title:'Friendship & trust', open:'Who has earned the right to hear what matters most to you?', prompts:['What would a trustworthy friendship look like?', 'What do honesty, discretion and mutual care protect?', 'When do fear of rejection or pressure to fit in make you share more than you want to?', 'What will you share, and what will you keep private for now?'], close:'Give trust time to grow through consistent care and honesty.' },
@@ -218,9 +222,8 @@
       const subject = subjects.find(item => item.id === state.subject);
       const allTopics = state.subject === 'all';
       if (subject || allTopics) {
-        const choices = subject
-          ? [{...subject, title:'General discussion'}, ...subtopics[subject.id]]
-          : subjects.flatMap(item => [item, ...subtopics[item.id]]);
+        const choices = (subject ? [subject] : subjects)
+          .flatMap(({id, firstTopic}) => [firstTopic, ...subtopics[id]]);
         return `${heading(subject?.title ?? 'All discussion topics', 'Choose a topic to work through the four boundary questions.')}
           <div class="topic-grid${subject ? ' subject-topics' : ''}">${choices.map(({id, title}) => `<button data-topic="${id}">${title}</button>`).join('')}</div>
           <button class="control" data-subject="">All subjects</button>`;
