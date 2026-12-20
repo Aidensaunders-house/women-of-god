@@ -135,6 +135,38 @@
       { id:'open', title:'Open conversation', open:'Where is a boundary being tested right now?', prompts:['What fruit do I want to cultivate here?', 'What needs to be honoured or protected?', 'What repeatedly weakens or competes with that value?', 'What specific choice can I make to protect it?'], close:'Name what your boundary will make room for.' }
     ];
 
+    const subjects = topics.filter(topic => topic.id !== 'open');
+    const subtopics = {
+      relationships: [
+        { id:'friendship-and-trust', title:'Friendship & trust', open:'Who has earned the right to hear what matters most to you?', prompts:['What would a trustworthy friendship look like?', 'What do honesty, discretion and mutual care protect?', 'When do fear of rejection or pressure to fit in make you share more than you want to?', 'What will you share, and what will you keep private for now?'], close:'Give trust time to grow through consistent care and honesty.' },
+        { id:'dating-and-intent', title:'Dating & intentions', open:'Where do your intentions and the relationship’s current pace differ?', prompts:['What kind of relationship do you want to build?', 'Which convictions and expectations do you need to talk through?', 'What happens when you leave expectations unstated?', 'What conversation or limit would help you move forward with clarity?'], close:'Name what you want and give the other person room to answer honestly.' }
+      ],
+      serving: [
+        { id:'saying-no', title:'Saying no kindly', open:'Which request would you answer differently if you had time to think?', prompts:['How do you want to respond when someone asks for more than you can give?', 'What existing commitments do you need to honour?', 'Whose disappointment are you afraid of?', 'What could you say that is both kind and clear?'], close:'A clear answer lets people know what they can count on.' },
+        { id:'commitments', title:'Overcommitting', open:'Which commitment would be easier to keep if you did less elsewhere?', prompts:['What do you want to be able to give consistently?', 'What time or energy does that commitment require?', 'How does a new request end up taking priority over an existing one?', 'What will you check before you agree to something new?'], close:'Give the commitments you choose the time they need.' }
+      ],
+      comparison: [
+        { id:'social-media', title:'Social media & comparison', open:'Which accounts leave you judging your life against someone else’s?', prompts:['How would you like to feel and think after using social media?', 'What deserves your attention and gratitude?', 'Which accounts or habits regularly leave you dissatisfied?', 'What could you mute, unfollow or limit this week?'], close:'Give more attention to the life you are actually living.' },
+        { id:'phone-attention', title:'Phone & attention', open:'When does your phone pull you away from someone or something that deserves your attention?', prompts:['What would being fully present look like in that moment?', 'Whose company or what task deserves your attention?', 'Which notification or habit keeps drawing you back to the screen?', 'When and where will you put your phone away?'], close:'Choose one time to give the people around you your full attention.' }
+      ],
+      rest: [
+        { id:'availability', title:'Availability & interruptions', open:'When do you feel expected to respond immediately?', prompts:['What would a dependable rhythm of responding and resting look like?', 'What quiet time or shared time needs protecting?', 'Which requests feel urgent mainly because they arrive without warning?', 'What response window will you tell people they can expect?'], close:'A clear response window helps you be available at a pace you can sustain.' },
+        { id:'shared-load', title:'Asking for help', open:'What have you been carrying that someone else could help with?', prompts:['What would sharing the load look like this week?', 'What part of your health, time or relationships would that protect?', 'What makes it hard to ask for help or accept an offer?', 'Who could you ask, and which task could you name?'], close:'Give someone a clear way to help and yourself space to receive it.' }
+      ],
+      ambition: [
+        { id:'work-and-ambition', title:'Work & ambition', open:'When does work start taking time or attention you meant to give elsewhere?', prompts:['What would pursuing good work at a sustainable pace look like?', 'Which relationships, responsibilities or values need to stay protected?', 'What tends to persuade you to work beyond the limits you set?', 'What finishing time or exception will you agree and communicate?'], close:'Set a limit that lets you honour what matters after the work is done.' },
+        { id:'calling-and-approval', title:'Calling & approval', open:'Which choice would you make differently if nobody were evaluating you?', prompts:['What would a faithful next step look like in this season?', 'What conviction can guide that choice?', 'How does waiting for approval shape what you do next?', 'What will you commit to even if it goes unnoticed?'], close:'Give the next faithful step room in your plans.' }
+      ],
+      prayer: [
+        { id:'prayer-rhythm', title:'Making time to pray', open:'When could you give God your attention before the day fills up?', prompts:['What would a realistic prayer rhythm look like this week?', 'What time and space help you pray honestly?', 'What typically crowds out that time?', 'Which existing habit could remind you to stop and pray?'], close:'Choose a regular moment to be present with God.' },
+        { id:'faith-in-private', title:'Faith when no one is watching', open:'What choice in private could better reflect what you believe?', prompts:['What fruit would you like to see in the way you live when you are alone?', 'What conviction would guide you in that moment?', 'Which private habit tends to pull you away from it?', 'What change to your surroundings or routine would support that choice?'], close:'Make space for a private choice that reflects what you believe.' }
+      ]
+    };
+
+    for (const [subject, items] of Object.entries(subtopics)) {
+      topics.push(...items.map(item => ({...item, subject})));
+    }
+
     const scenes = ['Kingdom Living', 'Opening question', 'Faith and boundaries', 'Time, Space and Matter', 'The four questions', 'Choose a topic', 'Discussion', 'Reflection', 'Prayer'];
     const stages = ['Opening', 'Outcome', 'Value', 'Threat', 'Boundary'];
     const page = document.getElementById('page');
@@ -146,18 +178,21 @@
       const params = new URLSearchParams(location.hash.slice(1));
       const scene = Number(params.get('scene'));
       const step = Number(params.get('step'));
+      const subject = params.get('subject');
       return {
         scene: Number.isInteger(scene) && scene >= 0 && scene < scenes.length ? scene : 0,
         step: Number.isInteger(step) && step >= 0 && step < stages.length ? step : 0,
-        topic: topics.find(item => item.id === params.get('topic'))?.id ?? 'open'
+        topic: topics.find(item => item.id === params.get('topic'))?.id ?? 'open',
+        subject: subject === 'all' || subjects.some(item => item.id === subject) ? subject : ''
       };
     }
 
     function currentTopic() { return topics.find(item => item.id === state.topic); }
 
-    function show(scene, step = 0, topic = state.topic) {
-      state = { scene, step, topic };
+    function show(scene, step = 0, topic = state.topic, subject = state.subject) {
+      state = { scene, step, topic, subject };
       const params = new URLSearchParams({scene, step, topic});
+      if (subject) params.set('subject', subject);
       history.replaceState(null, '', `#${params}`);
       render();
       window.scrollTo(0, 0);
@@ -170,6 +205,23 @@
 
     function teaching(rows) {
       return `<dl class="teaching">${rows.map(([label, detail]) => `<div><dt>${label}</dt><dd>${detail}</dd></div>`).join('')}</dl>`;
+    }
+
+    function topicMenu() {
+      const subject = subjects.find(item => item.id === state.subject);
+      const allTopics = state.subject === 'all';
+      if (subject || allTopics) {
+        const choices = subject
+          ? [{...subject, title:'General discussion'}, ...subtopics[subject.id]]
+          : subjects.flatMap(item => [item, ...subtopics[item.id]]);
+        return `${heading(subject?.title ?? 'All discussion topics', 'Choose a topic to work through the four boundary questions.')}
+          <div class="topic-grid">${choices.map(({id, title}) => `<button data-topic="${id}">${title}</button>`).join('')}</div>
+          <button class="control" data-subject="">All subjects</button>`;
+      }
+      return `${heading('Where is the line being tested?', 'Choose a subject to see its discussion topics.')}
+        <div class="topic-grid">${subjects.map(({id, title}) => `<button data-subject="${id}">${title}</button>`).join('')}</div>
+        <div class="actions"><button class="control" data-subject="all">See every topic</button>
+        <button class="open-topic" data-topic="open">Bring your own topic</button></div>`;
     }
 
     function sceneContent() {
@@ -199,9 +251,7 @@
             ['Boundary', 'What specific choice will protect it in practice?']
           ])}`;
         case 5:
-          return `${heading('Where is the line being tested?', 'Choose the topic that fits the conversation you want to have.')}
-            <div class="topic-grid">${topics.filter(item => item.id !== 'open').map(item => `<button data-topic="${item.id}">${item.title}</button>`).join('')}</div>
-            <button class="open-topic" data-topic="open">Bring your own topic</button>`;
+          return topicMenu();
         case 6:
           return `<section class="discussion"><nav class="stage-switch" aria-label="Discussion steps">${stages.map((stage, i) => `<button class="control" data-step="${i}"${i === state.step ? ' aria-current="step"' : ''}>${stage}</button>`).join('')}</nav><p class="eyebrow">${topic.title}${state.step ? ` · ${stages[state.step]}` : ''}</p>${heading(state.step ? topic.prompts[state.step - 1] : topic.open)}${state.step === 4 ? '<p class="quote">What will you do, and when will you start?</p>' : ''}</section>`;
         case 7:
@@ -235,13 +285,20 @@
     function advance() {
       if (state.scene === 5) return;
       if (state.scene === 6 && state.step < stages.length - 1) return show(6, state.step + 1);
-      if (state.scene === 8) return show(0, 0, 'open');
+      if (state.scene === 8) return show(0, 0, 'open', '');
+      if (state.scene === 4) return show(5, 0, state.topic, '');
       show(state.scene + 1);
     }
 
     function back() {
       if (state.scene === 6 && state.step > 0) return show(6, state.step - 1);
+      if (state.scene === 6) {
+        const topic = currentTopic();
+        const subject = state.subject || topic.subject || subjects.find(item => item.id === topic.id)?.id || '';
+        return show(5, 0, topic.id, subject);
+      }
       if (state.scene === 7) return show(6, stages.length - 1);
+      if (state.scene === 5 && state.subject) return show(5, 0, state.topic, '');
       if (state.scene > 0) show(state.scene - 1);
     }
 
@@ -252,10 +309,12 @@
     document.addEventListener('click', event => {
       const button = event.target.closest('button');
       if (!button) return;
-      const {scene, topic, step} = button.dataset;
+      const {scene, topic, step, subject} = button.dataset;
       if (scene !== undefined) {
         if (contents.open) contents.close();
-        show(Number(scene));
+        show(Number(scene), 0, state.topic, '');
+      } else if (subject !== undefined) {
+        show(5, 0, state.topic, subject);
       } else if (topic !== undefined) {
         show(6, 0, topic);
       } else if (step !== undefined) {
